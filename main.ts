@@ -26,6 +26,12 @@ export function validateEntry(entry: string): void {
   if (entry !== entry.trim()) {
     throw new Error("entry must not have leading or trailing spaces");
   }
+  if (/[\u0000-\u001f\u007f]/.test(entry)) {
+    throw new Error("entry must not contain control characters");
+  }
+  if (entry.trim().split(/\s+/).length < 2) {
+    throw new Error("entry must contain at least two words");
+  }
   if (!/[A-Za-z]/.test(entry)) {
     throw new Error("entry must contain at least one letter");
   }
@@ -40,6 +46,9 @@ export function writeEntry(entry: string): string {
   const written = readFileSync(outPath, "utf8");
   if (written !== entry) {
     throw new Error("read-back mismatch: entry.txt does not match entry");
+  }
+  if (Buffer.byteLength(written, "utf8") !== Buffer.byteLength(entry, "utf8")) {
+    throw new Error("byte-length mismatch: entry.txt bytes do not match entry");
   }
   return outPath;
 }
